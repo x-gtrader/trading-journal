@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7H3_GH057</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Montserrat', sans-serif;
+            background: url('https://images.unsplash.com/photo-1522441815192-d9f04eb0615c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed; /* Placeholder luxury background */
+            background-size: cover;
+            color: #FFFFFF; /* White text for contrast */
+        }
+
+        /* Sidebar styling */
+        .sidebar {
+            background: rgba(28, 37, 38, 0.9); /* Black with slight transparency */
+            border: 1px solid #D4AF37; /* Gold border */
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            padding: 1.5rem;
+        }
+
+        .sidebar h2, .sidebar p, .sidebar label {
+            color: #D4AF37; /* Gold for headings and text */
+            font-family: 'Cinzel', serif;
+        }
+
+        .tab-btn {
+            background: linear-gradient(45deg, #0A1D37, #1C2526); /* Navy to black */
+            border: 1px solid #C0C0C0; /* Silver border */
+            color: #D4AF37; /* Gold text */
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+            transform: perspective(1000px) rotateX(5deg);
+        }
+
+        .tab-btn:hover {
+            background: linear-gradient(45deg, #D4AF37, #C0C0C0); /* Gold to silver on hover */
+            color: #1C2526;
+            transform: perspective(1000px) rotateX(0deg);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(45deg, #D4AF37, #C0C0C0); /* Gold to silver for active */
+            color: #1C2526;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+        }
+
+        /* Floating table */
+        .floating-table {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            width: 300px;
+            background: linear-gradient(45deg, #0A1D37, #1C2526); /* Navy to black */
+            border: 1px solid #D4AF37; /* Gold border */
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+            transform: perspective(1000px) rotateY(5deg);
+            transition: transform 0.5s ease;
+        }
+
+        .floating-table:hover {
+            transform: perspective(1000px) rotateY(0deg);
+        }
+
+        .floating-table th, .floating-table td {
+            border: 1px solid #C0C0C0; /* Silver borders */
+            padding: 8px;
+            color: #D4AF37; /* Gold text */
+        }
+
+        .floating-table th {
+            background: linear-gradient(45deg, #D4AF37, #C0C0C0); /* Gold to silver */
+            color: #1C2526;
+        }
+
+        /* Main content */
+        .main-content {
+            background: rgba(28, 37, 38, 0.95); /* Black with transparency */
+            border: 1px solid #D4AF37; /* Gold border */
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            padding: 2rem;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 3.5rem;
+            text-align: center;
+            background: linear-gradient(45deg, #D4AF37, #C0C0C0); /* Gold to silver */
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        /* Buttons */
+        button:not(.tab-btn) {
+            background: linear-gradient(45deg, #0A1D37, #1C2526); /* Navy to black */
+            border: 1px solid #D4AF37; /* Gold border */
+            color: #D4AF37; /* Gold text */
+            transform: perspective(1000px) rotateX(5deg);
+            transition: all 0.3s ease;
+        }
+
+        button:not(.tab-btn):hover:not(:disabled) {
+            background: linear-gradient(45deg, #D4AF37, #C0C0C0); /* Gold to silver */
+            color: #1C2526;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+            transform: perspective(1000px) rotateX(0deg);
+        }
+
+        /* Inputs */
+        input, select, textarea {
+            border: 2px solid #D4AF37 !important; /* Gold border */
+            background: rgba(28, 37, 38, 0.8); /* Dark background */
+            color: #FFFFFF; /* White text */
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #C0C0C0 !important; /* Silver on focus */
+            box-shadow: 0 0 10px rgba(192, 192, 192, 0.5);
+            outline: none;
+        }
+
+        /* Tab content animation */
+        #tab-content {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        #tab-content.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Progress bar and advice */
+        .progress-bar-fill {
+            background: linear-gradient(45deg, #D4AF37, #C0C0C0); /* Gold to silver */
+        }
+
+        .bg-blue-50 {
+            background: rgba(28, 37, 38, 0.9); /* Dark background for panels */
+            color: #D4AF37; /* Gold text */
+        }
+
+        /* Three.js canvas */
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.3; /* Semi-transparent to blend with background */
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .floating-table {
+                width: 80%;
+                right: 10%;
+            }
+            .sidebar {
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Background Animation -->
+    <canvas id="three-canvas"></canvas>
+
+    <div class="container mx-auto flex flex-col md:flex-row">
+        <!-- Sidebar -->
+        <div class="sidebar w-full md:w-1/4 p-4 rounded-lg shadow-md mr-4 mb-4 md:mb-0">
+            <h2 class="text-2xl font-semibold mb-4">Navigation</h2>
+            <button onclick="showTab('dataentry')" class="tab-btn w-full text-white px-4 py-2 mb-2 rounded-lg" title="Enter trade data">Data Entry</button>
+            <button onclick="showTab('history')" class="tab-btn w-full text-white px-4 py-2 mb-2 rounded-lg" title="View trade history">History</button>
+            <button onclick="showTab('running')" class="tab-btn w-full text-white px-4 py-2 mb-2 rounded-lg" title="View running trades">Running Trades</button>
+            <button onclick="showTab('weekly')" class="tab-btn w-full text-white px-4 py-2 mb-2 rounded-lg" title="View weekly performance">Weekly Performance</button>
+            <button onclick="showTab('monthly')" class="tab-btn w-full text-white px-4 py-2 mb-2 rounded-lg" title="View monthly performance">Monthly Performance</button>
+            <div class="mt-4">
+                <label class="block mb-2 font-semibold">Download Date Range</label>
+                <input type="date" id="start-date" class="w-full p-3 border-2 rounded-lg mb-2">
+                <input type="date" id="end-date" class="w-full p-3 border-2 rounded-lg mb-2">
+                <button id="download-journal-btn" class="w-full text-white px-4 py-2 rounded-lg" title="Download journal">Download Journal</button>
+            </div>
+            <p class="mt-4">Forex trading involves buying and selling currencies. Key pairs: USD/CAD, EUR/USD.</p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content flex-1 p-6 relative z-10">
+            <h1>7H3_GH057</h1>
+            <div id="form-container" class="mb-6 p-4 rounded-lg"></div>
+            <div class="flex justify-between mb-4 space-x-2">
+                <button id="prev-btn" class="text-white px-6 py-3 rounded-lg disabled:opacity-50" disabled title="Previous step">Previous</button>
+                <button id="next-btn" class="text-white px-6 py-3 rounded-lg" title="Next step">Next</button>
+                <button id="add-trade-btn" class="text-white px-6 py-3 rounded-lg hidden" title="Add trade">Add Trade</button>
+            </div>
+            <div id="daily-advice" class="mb-6 p-4 rounded-lg">
+                <h2 class="text-2xl font-semibold mb-4">Daily Advice</h2>
+                <div id="advice-content"></div>
+            </div>
+            <div id="tab-content" class="p-4 rounded-lg"></div>
+            <button id="save-btn" class="text-white px-6 py-3 rounded-lg w-full font-bold" title="Save trade">SAVE</button>
+        </div>
+    </div>
+
+    <!-- Floating Table -->
+    <table class="floating-table">
+        <tr>
+            <th>Currency Pair</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>USD/CAD</td>
+            <td>1.35</td>
+        </tr>
+        <tr>
+            <td>EUR/USD</td>
+            <td>1.10</td>
+        </tr>
+        <tr>
+            <td>GBP/USD</td>
+            <td>1.25</td>
+        </tr>
+    </table>
+
+    <script>
+        const { jsPDF } = window.jspdf;
+        const accountSize = 5000;
+        const riskPerTrade = 0.01;
+        const riskAmount = accountSize * riskPerTrade;
+        const weeklyGoal = 0.10;
+        const monthlyGoal = 0.30;
+        const maxTradesPerDay = 3;
+
+        const emotionOptions = ['Neutral', 'Anxious', 'Excited', 'Frustrated', 'Tired', 'Confident'];
+        const emotionAdvice = {
+            'Anxious': 'Take 5 deep breaths, walk away for 5 minutes, and review your trading plan to calm down.',
+            'Excited': 'Calm down by remembering past losses due to overconfidence. Stick strictly to your rules.',
+            'Frustrated': 'Take a break, journal why you feel this way, and focus on the process not the outcome.',
+            'Tired': 'Get some rest or a short nap. Only trade when fully alert—consider skipping today.',
+            'Confident': 'Ensure your confidence is based on the setup, not ego. Double-check all rules.'
+        };
+
+        const sessionOptions = ['Asian Session', 'London Session', 'New York Session', 'Sydney Session'];
+        const newsOptions = ['FOMC', 'NFP', 'CPI', 'GDP', 'Interest Rate Decision', 'None'];
+
+        const steps = [
+            { name: 'tradeDateTime', type: 'datetime-local', label: 'Date and Time', pre: true, required: true },
+            { name: 'currencyPair', type: 'text', label: 'Currency Pair', value: 'USD/CAD', pre: true, required: true },
+            { name: 'timeframe', type: 'select', options: ['H1', 'H4', 'D1'], label: 'Timeframe', pre: true, required: true },
+            { name: 'tradeDirection', type: 'select', options: ['Buy', 'Sell'], label: 'Trade Direction', pre: true, required: true },
+            { name: 'reasonForEntry', type: 'textarea', label: 'Reason for Entry', pre: true, required: true },
+            { name: 'chartPattern', type: 'text', label: 'Chart Pattern/Trendline', pre: true, required: false },
+            { name: 'sessionContext', type: 'select', options: sessionOptions, label: 'Session Context', pre: true, required: true },
+            { name: 'newsEvent', type: 'select', options: newsOptions, label: 'Incoming News Event', pre: true, required: true },
+            { name: 'emotionalState', type: 'select', options: emotionOptions, label: 'Emotional State (Pre-Trade)', pre: true, required: true },
+            { name: 'beforeScreenshot', type: 'file', label: 'Screenshot of Analysis Before Trade', pre: true, required: false },
+            { name: 'entryPrice', type: 'number', label: 'Entry Price', step: 0.0001, pre: true, required: true },
+            { name: 'stopLossPrice', type: 'number', label: 'Stop-Loss Price', step: 0.0001, pre: true, required: true },
+            { name: 'takeProfitPrice', type: 'number', label: 'Take-Profit Price', step: 0.0001, pre: true, required: true },
+            { name: 'pipsRisked', type: 'number', label: 'Pips Risked', step: 1, pre: true, required: true },
+            { name: 'positionSize', type: 'number', label: 'Position Size (Lots)', readonly: true, pre: true, required: true },
+            { name: 'tradeOutcome', type: 'text', label: 'Trade Outcome (e.g., +30 pips, +$75)', pre: false, required: true },
+            { name: 'emotionalStateAfter', type: 'select', options: emotionOptions, label: 'Emotional State (After Trade)', pre: false, required: true },
+            { name: 'lessonsLearned', type: 'textarea', label: 'Lessons Learned', pre: false, required: true },
+            { name: 'afterScreenshot', type: 'file', label: 'Screenshot of Analysis After Trade', pre: false, required: false },
+            { name: 'mt5Screenshot', type: 'file', label: 'Screenshot of Trade on MT5/MT4', pre: false, required: false }
+        ];
+
+        let currentStep = 0;
+        let tradeData = {};
+        let fileData = {};
+        let trades = JSON.parse(localStorage.getItem('trades')) || [];
+        trades.forEach(t => {
+            if (typeof t.plDollars === 'undefined') {
+                t.plDollars = parseFloat(t.tradeOutcome?.match(/\$([\-\+0-9.]+)/)?.[1] || 0);
+            }
+        });
+        localStorage.setItem('trades', JSON.stringify(trades));
+        let currentTab = 'history';
+        const formContainer = document.getElementById('form-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const addTradeBtn = document.getElementById('add-trade-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const downloadJournalBtn = document.getElementById('download-journal-btn');
+        const controlContainer = document.querySelector('.flex.justify-between.mb-4');
+        const dailyAdvice = document.getElementById('daily-advice');
+        const tabContent = document.getElementById('tab-content');
+
+        // 3D Background Animation with Three.js - Rotating 3D Earth
+        function initThreeJS() {
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('three-canvas'), alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x000000, 0);
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            const loader = new THREE.TextureLoader();
+            const earthTexture = loader.load('https://www.solarsystemscope.com/textures/download/8k_earth_daymap.jpg');
+            const specularTexture = loader.load('https://www.solarsystemscope.com/textures/download/8k_earth_specular_map.tif');
+            const cloudsTexture = loader.load('https://www.solarsystemscope.com/textures/download/8k_earth_clouds.jpg');
+
+            const earthGeometry = new THREE.SphereGeometry(5, 64, 64);
+            const earthMaterial = new THREE.MeshPhongMaterial({
+                map: earthTexture,
+                specularMap: specularTexture,
+                specular: new THREE.Color('grey'),
+                shininess: 5,
+                transparent: false
+            });
+            const earth = new THREE.Mesh(earthGeometry, earthMaterial);
+            scene.add(earth);
+
+            const cloudsGeometry = new THREE.SphereGeometry(5.05, 64, 64);
+            const cloudsMaterial = new THREE.MeshPhongMaterial({
+                map: cloudsTexture,
+                transparent: true,
+                opacity: 0.8,
+                depthWrite: false
+            });
+            const clouds = new THREE.Mesh(cloudsGeometry, cloudsMaterial);
+            scene.add(clouds);
+
+            const ambientLight = new THREE.AmbientLight(0x333333);
+            scene.add(ambientLight);
+            const sunLight = new THREE.DirectionalLight(0xffffff, 1.5);
+            sunLight.position.set(50, 0, 50);
+            scene.add(sunLight);
+
+            camera.position.set(0, 0, 15);
+
+            function animate() {
+                requestAnimationFrame(animate);
+                earth.rotation.y += 0.001;
+                clouds.rotation.y += 0.0012;
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        initThreeJS();
+
+        function renderStep() {
+            if (currentStep < 0 || currentStep >= steps.length) {
+                console.error('Invalid step index:', currentStep);
+                currentStep = 0;
+            }
+            const step = steps[currentStep];
+            if (!step) {
+                console.error('Step is undefined at index:', currentStep);
+                formContainer.innerHTML = '<p class="text-red-500">Error: Invalid form step. Please try again.</p>';
+                return;
+            }
+            let fileStatus = '';
+            if (step.type === 'file' && fileData[step.name]) {
+                fileStatus = '<p class="mt-2">File previously selected. Upload a new file to replace.</p>';
+            }
+            formContainer.innerHTML = `
+                <div class="mb-4">
+                    <div class="w-full bg-gray-800 rounded-full h-2.5">
+                        <div class="progress-bar-fill h-2.5 rounded-full" style="width: ${(currentStep / (steps.length - 1)) * 100}%"></div>
+                    </div>
+                    <p class="text-center mt-2">Step ${currentStep + 1} of ${steps.length}</p>
+                </div>
+                <label class="block mb-2 font-semibold">${step.label}</label>
+                ${getInputHTML(step)}
+                ${fileStatus}
+            `;
+            if (step.name === 'tradeOutcome') {
+                const direction = tradeData.tradeDirection;
+                const entry = parseFloat(tradeData.entryPrice);
+                const sl = parseFloat(tradeData.stopLossPrice);
+                const tp = parseFloat(tradeData.takeProfitPrice);
+                let riskPips = Math.abs(entry - sl) / 0.0001;
+                let rewardPips = Math.abs(tp - entry) / 0.0001;
+                const rr = rewardPips / riskPips;
+                const expectedProfit = rr * riskAmount;
+                let partialPrice;
+                if (direction === 'Buy') {
+                    partialPrice = entry + (2 * riskPips * 0.0001);
+                } else {
+                    partialPrice = entry - (2 * riskPips * 0.0001);
+                }
+                formContainer.innerHTML += `
+                    <div class="mt-4">
+                        <p>Risk to Reward Ratio: ${rr.toFixed(2)}:1</p>
+                        <p>Expected Profit: $${expectedProfit.toFixed(2)}</p>
+                        <p>Take Partials at 2R: ${partialPrice.toFixed(5)}</p>
+                    </div>
+                `;
+            }
+            toggleButtons();
+            if (step.name === 'emotionalState') {
+                const select = document.getElementById(`input-${step.name}`);
+                select.addEventListener('change', handleEmotionChange);
+                handleEmotionChange({ target: select });
+            }
+            if (['entryPrice', 'stopLossPrice', 'pipsRisked'].includes(step.name)) {
+                const input = document.getElementById(`input-${step.name}`);
+                input.addEventListener('input', calculatePipsAndSize);
+            }
+            if (step.type === 'file') {
+                const input = document.getElementById(`input-${step.name}`);
+                input.addEventListener('change', handleFileUpload);
+            }
+            loadCurrentInput();
+        }
+
+        function getInputHTML(step) {
+            let html = '';
+            if (step.type === 'select') {
+                html = `<select id="input-${step.name}" class="w-full p-3 border-2 rounded-lg focus:ring focus:ring-silver-200 transition" title="${step.label}">
+                    ${step.options.map(opt => `<option value="${opt}" ${tradeData[step.name] === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                </select>`;
+            } else if (step.type === 'textarea') {
+                html = `<textarea id="input-${step.name}" class="w-full p-3 border-2 rounded-lg focus:ring focus:ring-silver-200 transition" title="${step.label}">${tradeData[step.name] || ''}</textarea>`;
+            } else if (step.readonly) {
+                html = `<input id="input-${step.name}" type="${step.type}" class="w-full p-3 border-2 rounded-lg" readonly value="${tradeData[step.name] || ''}" title="${step.label}">`;
+            } else {
+                html = `<input id="input-${step.name}" type="${step.type}" class="w-full p-3 border-2 rounded-lg focus:ring focus:ring-silver-200 transition" ${step.step ? `step="${step.step}"` : ''} value="${step.type === 'file' ? '' : (tradeData[step.name] || step.value || '')}" title="${step.label}">`;
+            }
+            if (step.name === 'positionSize') {
+                html += `<div id="lot-advice" class="mt-2 font-semibold">Dear Trader, use this Lot Size: ${tradeData[step.name] || 'N/A'}</div>`;
+            }
+            return html;
+        }
+
+        function handleEmotionChange(e) {
+            const value = e.target.value;
+            if (value !== 'Neutral') {
+                alert(emotionAdvice[value] || 'Follow the advice to return to neutral.');
+                nextBtn.disabled = true;
+            } else {
+                nextBtn.disabled = false;
+            }
+        }
+
+        function calculatePipsAndSize() {
+            const entry = parseFloat(document.getElementById('input-entryPrice')?.value || tradeData.entryPrice || 0);
+            const sl = parseFloat(document.getElementById('input-stopLossPrice')?.value || tradeData.stopLossPrice || 0);
+            const pipsInput = document.getElementById('input-pipsRisked');
+            let pips = parseFloat(pipsInput?.value || tradeData.pipsRisked || 0);
+
+            if (!isNaN(entry) && !isNaN(sl) && entry !== 0 && sl !== 0) {
+                pips = Math.abs(entry - sl) / 0.0001;
+                if (pipsInput) {
+                    pipsInput.value = pips.toFixed(0);
+                }
+                tradeData.pipsRisked = pips.toFixed(0);
+            }
+
+            if (!isNaN(pips) && pips !== 0) {
+                const rate = entry || 1;
+                const pipValue = 10 / rate;
+                const lots = riskAmount / (pips * pipValue);
+                const positionSizeInput = document.getElementById('input-positionSize');
+                if (positionSizeInput) {
+                    positionSizeInput.value = lots.toFixed(2);
+                }
+                const lotAdvice = document.getElementById('lot-advice');
+                if (lotAdvice) {
+                    lotAdvice.innerText = `Dear Trader, use this Lot Size: ${lots.toFixed(2)}`;
+                }
+                tradeData.positionSize = lots.toFixed(2);
+            }
+        }
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (!file.type.startsWith('image/png')) {
+                    alert('Please upload a PNG image.');
+                    e.target.value = '';
+                    nextBtn.disabled = !steps[currentStep].required;
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size exceeds 5MB. Please upload a smaller image.');
+                    e.target.value = '';
+                    nextBtn.disabled = !steps[currentStep].required;
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const base64Data = reader.result.replace(/^data:image\/png;base64,/, '');
+                    fileData[e.target.id.replace('input-', '')] = base64Data;
+                    nextBtn.disabled = false;
+                };
+                reader.onerror = () => {
+                    alert('Error uploading file. Please try again.');
+                    e.target.value = '';
+                    nextBtn.disabled = !steps[currentStep].required;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                nextBtn.disabled = !steps[currentStep].required;
+            }
+        }
+
+        function toggleButtons() {
+            prevBtn.disabled = currentStep === 0;
+            nextBtn.disabled = false;
+            addTradeBtn.style.display = currentStep === steps.length - 1 ? 'block' : 'none';
+            saveBtn.style.display = currentStep === steps.length - 1 ? 'block' : 'none';
+            const input = document.getElementById(`input-${steps[currentStep].name}`);
+            if (input && steps[currentStep].required) {
+                input.addEventListener('input', () => {
+                    if (steps[currentStep].name === 'emotionalState' && input.value !== 'Neutral') {
+                        nextBtn.disabled = true;
+                    } else if (input.value || !steps[currentStep].required || steps[currentStep].name === 'pipsRisked' || steps[currentStep].type === 'file') {
+                        nextBtn.disabled = false;
+                    } else {
+                        nextBtn.disabled = true;
+                    }
+                });
+                if (!input.value && steps[currentStep].required && steps[currentStep].name !== 'pipsRisked' && steps[currentStep].type !== 'file') {
+                    nextBtn.disabled = true;
+                }
+            }
+            const advice = getDailyAdvice();
+            if (advice.includes('Max 3 trades reached') || advice.includes('2 consecutive wins') || advice.includes('2 consecutive losses')) {
+                nextBtn.disabled = true;
+                addTradeBtn.disabled = true;
+                saveBtn.disabled = true;
+            }
+        }
+
+        prevBtn.addEventListener('click', () => {
+            saveCurrentInput();
+            currentStep--;
+            renderStep();
+            calculatePipsAndSize();
+        });
+
+        nextBtn.addEventListener('click', () => {
+            const step = steps[currentStep];
+            if (step.name === 'emotionalState' && document.getElementById('input-emotionalState').value !== 'Neutral') {
+                return;
+            }
+            const input = document.getElementById(`input-${step.name}`);
+            if (step.required && (!input || !input.value) && step.name !== 'pipsRisked' && step.type !== 'file') {
+                alert('Please fill out this required field.');
+                return;
+            }
+            const advice = getDailyAdvice();
+            if (advice.includes('Max 3 trades reached') || advice.includes('2 consecutive wins') || advice.includes('2 consecutive losses')) {
+                alert(advice);
+                return;
+            }
+            saveCurrentInput();
+            currentStep++;
+            if (currentStep >= steps.length) {
+                const tradeId = tradeData.tradeId || 'TRADE-' + new Date(tradeData.tradeDateTime).toISOString().replace(/[-:T.]/g, '').slice(0,14);
+                tradeData.tradeId = tradeId;
+                tradeData.plDollars = parseFloat(tradeData.tradeOutcome?.match(/\$([\-\+0-9.]+)/)?.[1] || 0);
+                const trade = { ...tradeData, ...fileData };
+                if (!trades.some(t => t.tradeId === tradeId)) {
+                    trades.push(trade);
+                    localStorage.setItem('trades', JSON.stringify(trades));
+                }
+                downloadCSV();
+                generateAndDownloadPDF(trade, tradeId);
+                sendEmail(trade, tradeId);
+                alert("Every Pip Matters!!");
+                currentTab = 'history';
+                showTab('history');
+                tradeData = {};
+                fileData = {};
+                currentStep = 0;
+            }
+            renderStep();
+            calculatePipsAndSize();
+        });
+
+        addTradeBtn.addEventListener('click', () => {
+            saveCurrentInput();
+            const advice = getDailyAdvice();
+            if (advice.includes('Max 3 trades reached') || advice.includes('2 consecutive wins') || advice.includes('2 consecutive losses')) {
+                alert(advice);
+                return;
+            }
+            const tradeId = 'TRADE-' + new Date(tradeData.tradeDateTime).toISOString().replace(/[-:T.]/g, '').slice(0,14);
+            tradeData.tradeId = tradeId;
+            tradeData.plDollars = parseFloat(tradeData.tradeOutcome?.match(/\$([\-\+0-9.]+)/)?.[1] || 0);
+            const trade = { ...tradeData, ...fileData };
+            trades.push(trade);
+            localStorage.setItem('trades', JSON.stringify(trades));
+            downloadCSV();
+            generateAndDownloadPDF(trade, tradeId);
+            sendEmail(trade, tradeId);
+            updateDailyAdvice();
+            alert("Every Pip Matters!!");
+            currentTab = 'history';
+            showTab('history');
+            tradeData = {};
+            fileData = {};
+            currentStep = 0;
+            renderStep();
+        });
+
+        saveBtn.addEventListener('click', () => {
+            saveCurrentInput();
+            const advice = getDailyAdvice();
+            if (advice.includes('Max 3 trades reached') || advice.includes('2 consecutive wins') || advice.includes('2 consecutive losses')) {
+                alert(advice);
+                return;
+            }
+            const tradeId = tradeData.tradeId || 'TRADE-' + new Date(tradeData.tradeDateTime).toISOString().replace(/[-:T.]/g, '').slice(0,14);
+            tradeData.tradeId = tradeId;
+            tradeData.plDollars = parseFloat(tradeData.tradeOutcome?.match(/\$([\-\+0-9.]+)/)?.[1] || 0);
+            const trade = { ...tradeData, ...fileData };
+            if (!trades.some(t => t.tradeId === tradeId)) {
+                trades.push(trade);
+                localStorage.setItem('trades', JSON.stringify(trades));
+            }
+            downloadCSV();
+            generateAndDownloadPDF(trade, tradeId);
+            sendEmail(trade, tradeId);
+            updateDailyAdvice();
+            alert("Every Pip Matters!!");
+            currentTab = 'history';
+            showTab('history');
+            tradeData = {};
+            fileData = {};
+            currentStep = 0;
+            renderStep();
+        });
+
+        downloadJournalBtn.addEventListener('click', () => {
+            const startDate = document.getElementById('start-date').value;
+            const endDate = document.getElementById('end-date').value;
+            generateJournalPDF(startDate, endDate);
+        });
+
+        function saveCurrentInput() {
+            const step = steps[currentStep];
+            const input = document.getElementById(`input-${step.name}`);
+            if (input && !step.readonly && step.type !== 'file') {
+                tradeData[step.name] = input.value;
+            }
+        }
+
+        function loadCurrentInput() {
+            const step = steps[currentStep];
+            const input = document.getElementById(`input-${step.name}`);
+            if (input && step.type !== 'file') {
+                input.value = tradeData[step.name] || step.value || '';
+            }
+        }
+
+        function getDailyAdvice() {
+            const now = new Date();
+            const today = now.toISOString().slice(0,10);
+            const todaysTrades = trades.filter(t => t.tradeDateTime.slice(0,10) === today).sort((a,b) => a.tradeDateTime.localeCompare(b.tradeDateTime));
+            const count = todaysTrades.length;
+            if (count >= maxTradesPerDay) {
+                return `Max ${maxTradesPerDay} trades reached for today. No more trades.`;
+            }
+            const remaining = maxTradesPerDay - count;
+            if (count >= 2) {
+                const last2 = todaysTrades.slice(-2);
+                const isWin1 = last2[0].plDollars > 0;
+                const isWin2 = last2[1].plDollars > 0;
+                if (isWin1 && isWin2) {
+                    return '2 consecutive wins. Call it a day.';
+                } else if (!isWin1 && !isWin2) {
+                    return '2 consecutive losses. Call it a day.';
+                }
+            }
+            return `Remaining trades for today: ${remaining}`;
+        }
+
+        function updateDailyAdvice() {
+            const advice = getDailyAdvice();
+            document.getElementById('advice-content').innerHTML = `<p class="font-semibold">${advice}</p>`;
+        }
+
+        function showTab(tab) {
+            currentTab = tab;
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`button[onclick="showTab('${tab}')"]`).classList.add('active');
+
+            tabContent.classList.remove('visible');
+            setTimeout(() => {
+                if (tab === 'dataentry') {
+                    formContainer.style.display = 'block';
+                    controlContainer.style.display = 'flex';
+                    dailyAdvice.style.display = 'block';
+                    saveBtn.style.display = 'block';
+                    tabContent.innerHTML = '';
+                    renderStep();
+                } else {
+                    formContainer.style.display = 'none';
+                    controlContainer.style.display = 'none';
+                    dailyAdvice.style.display = 'none';
+                    saveBtn.style.display = 'none';
+
+                    if (tab === 'history') {
+                        tabContent.innerHTML = `
+                            <h2 class="text-2xl font-semibold mb-4">Trade History</h2>
+                            <div id="history-content">
+                                ${trades.map(trade => `
+                                    <div class="border-2 border-gold-500 p-4 mb-4 rounded-lg shadow-md hover:shadow-lg transition">
+                                        <p><strong>Trade ID:</strong> ${trade.tradeId}</p>
+                                        <p><strong>Date:</strong> ${trade.tradeDateTime}</p>
+                                        <p><strong>Pair:</strong> ${trade.currencyPair}</p>
+                                        <p><strong>Outcome:</strong> ${trade.tradeOutcome || 'Pending'}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    } else if (tab === 'running') {
+                        const runningTrades = trades.filter(t => !t.tradeOutcome || t.tradeOutcome === '');
+                        tabContent.innerHTML = `
+                            <h2 class="text-2xl font-semibold mb-4">Running Trades</h2>
+                            <div id="running-content">
+                                ${runningTrades.length > 0 ? runningTrades.map(trade => `
+                                    <div class="border-2 border-gold-500 p-4 mb-4 rounded-lg shadow-md hover:shadow-lg transition">
+                                        <p><strong>Trade ID:</strong> ${trade.tradeId}</p>
+                                        <p><strong>Date:</strong> ${trade.tradeDateTime}</p>
+                                        <p><strong>Pair:</strong> ${trade.currencyPair}</p>
+                                        <p><strong>Status:</strong> In Progress</p>
+                                    </div>
+                                `).join('') : '<p>No running trades.</p>'}
+                            </div>
+                        `;
+                    } else if (tab === 'weekly' || tab === 'monthly') {
+                        const now = new Date();
+                        let startDate;
+                        if (tab === 'weekly') {
+                            startDate = new Date(now);
+                            startDate.setDate(startDate.getDate() - startDate.getDay());
+                        } else {
+                            startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                        }
+                        const filtered = trades.filter(t => new Date(t.tradeDateTime) >= startDate);
+                        const totalTrades = filtered.length;
+                        const wins = filtered.filter(t => t.plDollars > 0).length;
+                        const winRate = totalTrades ? (wins / totalTrades * 100).toFixed(2) : 0;
+                        const totalPL = filtered.reduce((sum, t) => sum + t.plDollars, 0).toFixed(2);
+                        const plPercentage = ((totalPL / accountSize) * 100).toFixed(2);
+                        const goal = tab === 'weekly' ? weeklyGoal * 100 : monthlyGoal * 100;
+                        const progress = Math.min((plPercentage / goal) * 100, 100).toFixed(2);
+                        const progressWidth = Math.min(Math.abs(plPercentage / goal) * 100, 100);
+                        const isNegative = plPercentage < 0;
+
+                        tabContent.innerHTML = `
+                            <h2 class="text-2xl font-semibold mb-4">${tab.charAt(0).toUpperCase() + tab.slice(1)} Performance</h2>
+                            <div class="border-2 border-gold-500 p-4 rounded-lg shadow-md">
+                                <p><strong>Total Trades:</strong> <span>${totalTrades}</span></p>
+                                <p><strong>Win Rate:</strong> <span>${winRate}%</span></p>
+                                <p><strong>Total P/L:</strong> <span>$${totalPL}</span></p>
+                                <p><strong>P/L %:</strong> <span>${plPercentage}%</span></p>
+                                <p><strong>Progress to ${tab === 'weekly' ? '10%' : '30%'} Goal:</strong> <span>${progress}%</span></p>
+                                <div class="progress-bar mt-2">
+                                    <div class="progress-bar-fill ${isNegative ? 'negative' : ''}" style="width: ${progressWidth}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+                tabContent.classList.add('visible');
+            }, 100);
+        }
+
+        function downloadCSV(startDate, endDate) {
+            let filteredTrades = trades;
+            if (startDate && endDate) {
+                filteredTrades = trades.filter(t => {
+                    const tradeDate = new Date(t.tradeDateTime).toISOString().slice(0, 10);
+                    return tradeDate >= startDate && tradeDate <= endDate;
+                });
+            }
+            const headers = ['tradeId', ...steps.map(s => s.name), 'plDollars'];
+            const csv = [headers.join(',')];
+            filteredTrades.forEach(trade => {
+                const row = headers.map(h => trade[h] ? `"${trade[h].replace(/"/g, '""')}"` : '').join(',');
+                csv.push(row);
+            });
+            const blob = new Blob([csv.join('\n')], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `J_C_${startDate || 'all'}_${endDate || 'all'}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function isValidBase64(base64Str) {
+            if (typeof base64Str !== 'string' || base64Str.length === 0) return false;
+            try {
+                atob(base64Str);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function generateAndDownloadPDF(trade, tradeId) {
+            try {
+                const doc = new jsPDF();
+                doc.setFont('Cinzel', 'normal');
+                doc.setTextColor(212, 175, 55); // Gold text
+                doc.text(`Trade ID: ${tradeId}`, 10, 10);
+                let y = 20;
+                steps.forEach(step => {
+                    if (trade[step.name] && step.type !== 'file') {
+                        doc.text(`${step.label}: ${trade[step.name]}`, 10, y);
+                        y += 10;
+                        if (y > 270) {
+                            doc.addPage();
+                            y = 10;
+                        }
+                    }
+                });
+                doc.text('Update in Excel: see J_C.csv', 10, y + 10);
+                y += 20;
+                const screenshots = [
+                    { key: 'beforeScreenshot', label: 'Before Screenshot' },
+                    { key: 'afterScreenshot', label: 'After Screenshot' },
+                    { key: 'mt5Screenshot', label: 'MT5/MT4 Screenshot' }
+                ];
+                screenshots.forEach((shot, index) => {
+                    if (trade[shot.key] && isValidBase64(trade[shot.key])) {
+                        try {
+                            doc.addImage(trade[shot.key], 'PNG', 10 + index * 60, y, 50, 50);
+                        } catch (e) {
+                            console.error(`Error adding ${shot.key}:`, e);
+                            doc.text(`Failed to load ${shot.label}`, 10 + index * 60, y + 25);
+                        }
+                    }
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 10;
+                    }
+                });
+                y += 60;
+                doc.save(`J_C_${tradeId}.pdf`);
+            } catch (e) {
+                alert('Error generating PDF. Please check screenshots and try again.');
+                console.error('PDF generation error:', e);
+            }
+        }
+
+        function generateJournalPDF(startDate, endDate) {
+            try {
+                const doc = new jsPDF();
+                doc.setFont('Cinzel', 'normal');
+                doc.setTextColor(212, 175, 55); // Gold text
+                let y = 10;
+
+                doc.setFontSize(16);
+                doc.text('Trade Journal - 7H3_GH057', 10, y);
+                y += 10;
+                doc.setFontSize(12);
+                doc.text(`Generated on: ${new Date().toLocaleString()}`, 10, y);
+                y += 10;
+                if (startDate && endDate) {
+                    doc.text(`Date Range: ${startDate} to ${endDate}`, 10, y);
+                    y += 10;
+                }
+
+                if (Object.keys(tradeData).length > 0) {
+                    doc.setFontSize(14);
+                    doc.text('Current Trade Data', 10, y);
+                    y += 10;
+                    doc.setFontSize(10);
+                    steps.forEach(step => {
+                        if (tradeData[step.name] && step.type !== 'file') {
+                            doc.text(`${step.label}: ${tradeData[step.name]}`, 10, y);
+                            y += 8;
+                            if (y > 270) {
+                                doc.addPage();
+                                y = 10;
+                            }
+                        }
+                    });
+                    if (fileData.beforeScreenshot || fileData.afterScreenshot || fileData.mt5Screenshot) {
+                        doc.text('Screenshots:', 10, y);
+                        y += 8;
+                        const screenshots = [
+                            { key: 'beforeScreenshot', label: 'Before Screenshot' },
+                            { key: 'afterScreenshot', label: 'After Screenshot' },
+                            { key: 'mt5Screenshot', label: 'MT5/MT4 Screenshot' }
+                        ];
+                        screenshots.forEach((shot, index) => {
+                            if (fileData[shot.key] && isValidBase64(fileData[shot.key])) {
+                                try {
+                                    doc.addImage(fileData[shot.key], 'PNG', 10 + index * 60, y, 50, 50);
+                                } catch (e) {
+                                    console.error(`Error adding ${shot.key}:`, e);
+                                    doc.text(`Failed to load ${shot.label}`, 10 + index * 60, y + 25);
+                                }
+                            }
+                            if (y > 270) {
+                                doc.addPage();
+                                y = 10;
+                            }
+                        });
+                        y += 60;
+                    }
+                }
+
+                doc.setFontSize(14);
+                doc.text('Trade History', 10, y);
+                y += 10;
+                doc.setFontSize(10);
+                let filteredTrades = trades;
+                if (startDate && endDate) {
+                    filteredTrades = trades.filter(t => {
+                        const tradeDate = new Date(t.tradeDateTime).toISOString().slice(0, 10);
+                        return tradeDate >= startDate && tradeDate <= endDate;
+                    });
+                }
+                filteredTrades.forEach(trade => {
+                    doc.text(`Trade ID: ${trade.tradeId}`, 10, y);
+                    y += 8;
+                    doc.text(`Date: ${trade.tradeDateTime}`, 10, y);
+                    y += 8;
+                    doc.text(`Pair: ${trade.currencyPair}`, 10, y);
+                    y += 8;
+                    doc.text(`Outcome: ${trade.tradeOutcome || 'Pending'}`, 10, y);
+                    y += 10;
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 10;
+                    }
+                });
+
+                doc.setFontSize(14);
+                doc.text('Performance Metrics', 10, y);
+                y += 10;
+                doc.setFontSize(10);
+                ['weekly', 'monthly'].forEach(period => {
+                    const now = new Date();
+                    let periodStartDate;
+                    if (period === 'weekly') {
+                        periodStartDate = new Date(now.setDate(now.getDate() - now.getDay()));
+                    } else {
+                        periodStartDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                    }
+                    let filtered = trades;
+                    if (startDate && endDate) {
+                        filtered = trades.filter(t => {
+                            const tradeDate = new Date(t.tradeDateTime).toISOString().slice(0, 10);
+                            return tradeDate >= startDate && tradeDate <= endDate;
+                        });
+                    }
+                    filtered = filtered.filter(t => new Date(t.tradeDateTime) >= periodStartDate);
+                    const totalTrades = filtered.length;
+                    const wins = filtered.filter(t => t.plDollars > 0).length;
+                    const winRate = totalTrades ? (wins / totalTrades * 100).toFixed(2) : 0;
+                    const totalPL = filtered.reduce((sum, t) => sum + t.plDollars, 0).toFixed(2);
+                    const plPercentage = ((totalPL / accountSize) * 100).toFixed(2);
+                    const goal = period === 'weekly' ? weeklyGoal * 100 : monthlyGoal * 100;
+                    const progress = Math.min((plPercentage / goal) * 100, 100).toFixed(2);
+
+                    doc.text(`${period.charAt(0).toUpperCase() + period.slice(1)} Performance:`, 10, y);
+                    y += 8;
+                    doc.text(`Total Trades: ${totalTrades}`, 10, y);
+                    y += 8;
+                    doc.text(`Win Rate: ${winRate}%`, 10, y);
+                    y += 8;
+                    doc.text(`Total P/L: $${totalPL}`, 10, y);
+                    y += 8;
+                    doc.text(`P/L %: ${plPercentage}%`, 10, y);
+                    y += 8;
+                    doc.text(`Progress to ${period === 'weekly' ? '10%' : '30%'} Goal: ${progress}%`, 10, y);
+                    y += 10;
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 10;
+                    }
+                });
+
+                const filename = startDate && endDate ? `Trade_Journal_${startDate}_${endDate}.pdf` : 'Trade_Journal.pdf';
+                doc.save(filename);
+            } catch (e) {
+                alert('Error generating journal PDF. Please try again.');
+                console.error('Journal PDF generation error:', e);
+            }
+        }
+
+        function sendEmail(trade, tradeId) {
+            try {
+                const subject = `JOURNAL OF TRADE...(${tradeId})`;
+                let body = JSON.stringify(trade, null, 2);
+                body += `\n\nPDF saved as J_C_${tradeId}.pdf\nCSV updated as J_C.csv`;
+                const mailto = `mailto:davie3936@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                window.location.href = mailto;
+            } catch (e) {
+                alert('Error preparing email. Please check your email client.');
+                console.error('Email error:', e);
+            }
+        }
+
+        updateDailyAdvice();
+        showTab('history');
+    </script>
+</body>
+</html>
